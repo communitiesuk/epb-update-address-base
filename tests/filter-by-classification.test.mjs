@@ -1,4 +1,4 @@
-import { describe, test, expect } from '@jest/globals';
+import { describe, expect, test } from '@jest/globals';
 import { isCertifiableAddress } from '../lib/filter-by-classification';
 
 const defaultGoodEntry = {
@@ -65,9 +65,7 @@ describe('filter out non-EPC related location classifications', () => {
     B: true,
   }).forEach(([classCode, isAccepted]) => {
     test(`when given an AddressBase entry with a class that starts with ${classCode}`, () => {
-      expect(
-        isCertifiableAddress({ ...defaultGoodEntry, ...{ CLASS: classCode } }),
-      ).toBe(isAccepted);
+      expect(isCertifiableAddress({ ...defaultGoodEntry, ...{ CLASS: classCode } })).toBe(isAccepted);
     });
   });
 });

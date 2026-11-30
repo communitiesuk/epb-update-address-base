@@ -10,8 +10,9 @@
     "node": "^24"
   },
   "scripts": {
-    "fmt": "prettier . --write",
-    "lint": "prettier . --check && eslint",
+    "fmt": "npx @biomejs/biome format --write",
+    "lint": "npx @biomejs/biome check",
+    "lint-fmt-fix": "npx @biomejs/biome check --write",
     "test": "NODE_OPTIONS='--experimental-vm-modules' NODE_NO_WARNINGS=1 jest",
     "update-address-base-auto": "node address-base.mjs update",
     "full-address-base-reload": "node address-base.mjs install",
@@ -30,15 +31,10 @@
   },
   "homepage": "https://github.com/communitiesuk/epb-update-address-base#readme",
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@biomejs/biome": "2.6.8",
     "dedent": "^1.7.2",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-jest": "^29.17.1",
-    "globals": "^17.14.0",
     "jest": "^30.5.2",
-    "msw": "^3.0.7",
-    "prettier": "^3.10.1"
+    "msw": "^3.0.7"
   },
   "dependencies": {
     "commander": "^15.1.0",

@@ -1,4 +1,4 @@
-import { test, expect } from '@jest/globals';
+import { expect, test } from '@jest/globals';
 import { extractAddress } from '../lib/extract-address';
 
 const addressBaseHeaders = [
@@ -82,9 +82,7 @@ const addressBaseHeaders = [
 ];
 
 const addressBaseEntryFromValues = (values) =>
-  Object.fromEntries(
-    addressBaseHeaders.map((header, i) => [header, values[i]]),
-  );
+  Object.fromEntries(addressBaseHeaders.map((header, i) => [header, values[i]]));
 
 const numberTen = [
   '100023336956',
@@ -179,9 +177,7 @@ test('when importing the data for 10 downing street', () => {
     classification_code: 'RD04',
     address_type: 'Delivery Point',
   };
-  expect(extractAddress(addressBaseEntryFromValues(numberTen))).toEqual(
-    expected,
-  );
+  expect(extractAddress(addressBaseEntryFromValues(numberTen))).toEqual(expected);
 });
 
 const nottsPond = [
@@ -360,9 +356,7 @@ test('when a residential house has no postal address, it uses a geographic addre
     classification_code: 'RD06',
     address_type: 'Geographic',
   };
-  expect(
-    extractAddress(addressBaseEntryFromValues(residentialNoPostalDevonAddress)),
-  ).toEqual(expected);
+  expect(extractAddress(addressBaseEntryFromValues(residentialNoPostalDevonAddress))).toEqual(expected);
 });
 
 const letteredNumberedAddress = [
@@ -446,9 +440,7 @@ const letteredNumberedAddress = [
 ];
 
 test('it joins a lettered, numbered line onto the following non-empty line', () => {
-  expect(
-    extractAddress(addressBaseEntryFromValues(letteredNumberedAddress)),
-  ).toEqual({
+  expect(extractAddress(addressBaseEntryFromValues(letteredNumberedAddress))).toEqual({
     uprn: '90090877',
     postcode: 'DY2 0NZ',
     address_line1: '8A HILL STREET',
@@ -543,9 +535,7 @@ const commercialWithDuplicateLocality = [
 ];
 
 test('it removes the duplicate locality line from a geographic address', () => {
-  expect(
-    extractAddress(addressBaseEntryFromValues(commercialWithDuplicateLocality)),
-  ).toEqual({
+  expect(extractAddress(addressBaseEntryFromValues(commercialWithDuplicateLocality))).toEqual({
     uprn: '100100946350',
     postcode: 'LL18 1EW',
     address_line1: 'UNIT 10',
@@ -640,9 +630,7 @@ const moreThanFourStreetLines = [
 ];
 
 test('it compacts all lines after line 4 onto one line separated by commas', () => {
-  expect(
-    extractAddress(addressBaseEntryFromValues(moreThanFourStreetLines)),
-  ).toEqual({
+  expect(extractAddress(addressBaseEntryFromValues(moreThanFourStreetLines))).toEqual({
     uprn: '5870116854',
     postcode: 'SM3 8AR',
     address_line1: 'FLAT 12',
@@ -660,16 +648,12 @@ const nottsPondAsUpdate = [...nottsPond];
 nottsPondAsUpdate[2] = 'U';
 
 test('it does not exclude a data row if the row is passed as an update but it also not certifiable', () => {
-  expect(
-    extractAddress(addressBaseEntryFromValues(nottsPondAsUpdate)),
-  ).not.toBe(null);
+  expect(extractAddress(addressBaseEntryFromValues(nottsPondAsUpdate))).not.toBe(null);
 });
 
 const nottsPondAsDelete = [...nottsPond];
 nottsPondAsDelete[2] = 'D';
 
 test('it does not exclude a data row if the row is passed as a delete but it also not certifiable', () => {
-  expect(
-    extractAddress(addressBaseEntryFromValues(nottsPondAsDelete)),
-  ).not.toBe(null);
+  expect(extractAddress(addressBaseEntryFromValues(nottsPondAsDelete))).not.toBe(null);
 });

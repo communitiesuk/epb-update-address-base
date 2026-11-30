@@ -1,10 +1,5 @@
-import { describe, test, expect } from '@jest/globals';
-import {
-  getFullVersions,
-  getUpdateVersions,
-  parseVersionNumber,
-  generateAddresses,
-} from '../lib/os-downloads-api.mjs';
+import { describe, expect, test } from '@jest/globals';
+import { generateAddresses, getFullVersions, getUpdateVersions, parseVersionNumber } from '../lib/os-downloads-api.mjs';
 
 describe('getFullVersions', () => {
   test('returns all full versions', async () => {

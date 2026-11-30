@@ -1,8 +1,8 @@
 import { Console } from 'node:console';
 import { PassThrough } from 'node:stream';
-import { beforeEach, jest, describe, test, expect } from '@jest/globals';
+import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import dedent from 'dedent';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw';
 import { createProgram } from '../lib/program.mjs';
 import { resetDatabase, runQuery } from './support/database-helpers.mjs';
 import { server } from './support/mock-server.mjs';
@@ -13,21 +13,14 @@ async function captureLogs(fn) {
   // We will capture the log output by redirecting console.log into an
   // isolated Console, and writing that to a string
   let logs = '';
-  const stream = new PassThrough().on(
-    'data',
-    (chunk) => (logs += chunk.toString()),
-  );
+  const stream = new PassThrough().on('data', (chunk) => (logs += chunk.toString()));
   const isolatedConsole = new Console({
     stdout: stream,
     stderr: stream,
     colorMode: false,
   });
-  const spyLog = jest
-    .spyOn(console, 'log')
-    .mockImplementation((...args) => isolatedConsole.log(...args));
-  const spyError = jest
-    .spyOn(console, 'error')
-    .mockImplementation((...args) => isolatedConsole.log(...args));
+  const spyLog = jest.spyOn(console, 'log').mockImplementation((...args) => isolatedConsole.log(...args));
+  const spyError = jest.spyOn(console, 'error').mockImplementation((...args) => isolatedConsole.log(...args));
   // Discard
   const spyTime = jest.spyOn(console, 'timeEnd').mockImplementation(() => {});
 
@@ -52,16 +45,10 @@ describe('install', () => {
       { inserts: 25, updates: 0, deletes: 0 }
     `);
 
+    expect(await runQuery('SELECT * FROM address_base ORDER BY uprn')).toMatchSnapshot();
     expect(
-      await runQuery('SELECT * FROM address_base ORDER BY uprn'),
-    ).toMatchSnapshot();
-    expect(
-      await runQuery(
-        'SELECT version_name, version_number FROM address_base_versions ORDER BY created_at',
-      ),
-    ).toEqual([
-      { version_name: 'AddressBase Plus 03.07.2026', version_number: 20637 },
-    ]);
+      await runQuery('SELECT version_name, version_number FROM address_base_versions ORDER BY created_at'),
+    ).toEqual([{ version_name: 'AddressBase Plus 03.07.2026', version_number: 20637 }]);
   });
 
   test('installs a specific version', async () => {
@@ -77,13 +64,9 @@ describe('install', () => {
        { inserts: 19, updates: 0, deletes: 0 }
     `);
 
+    expect(await runQuery('SELECT * FROM address_base ORDER BY uprn')).toMatchSnapshot();
     expect(
-      await runQuery('SELECT * FROM address_base ORDER BY uprn'),
-    ).toMatchSnapshot();
-    expect(
-      await runQuery(
-        'SELECT version_name, version_number FROM address_base_versions ORDER BY created_at',
-      ),
+      await runQuery('SELECT version_name, version_number FROM address_base_versions ORDER BY created_at'),
     ).toEqual([{ version_name: 'E127 May 2026 Update', version_number: 127 }]);
   });
 
@@ -95,9 +78,7 @@ describe('install', () => {
       });
     });
 
-    const originalAddresses = await runQuery(
-      'SELECT * FROM address_base ORDER BY uprn',
-    );
+    const originalAddresses = await runQuery('SELECT * FROM address_base ORDER BY uprn');
 
     await captureLogs(async () => {
       const program = createProgram();
@@ -106,17 +87,11 @@ describe('install', () => {
       });
     });
 
-    const legacyAddresses = await runQuery(
-      'SELECT * FROM address_base_legacy ORDER BY uprn',
-    );
+    const legacyAddresses = await runQuery('SELECT * FROM address_base_legacy ORDER BY uprn');
     expect(legacyAddresses).toEqual(originalAddresses);
+    expect(await runQuery("SELECT to_regclass('address_base_tmp') AS table_name")).toEqual([{ table_name: null }]);
     expect(
-      await runQuery("SELECT to_regclass('address_base_tmp') AS table_name"),
-    ).toEqual([{ table_name: null }]);
-    expect(
-      await runQuery(
-        'SELECT version_name, version_number FROM address_base_versions ORDER BY created_at',
-      ),
+      await runQuery('SELECT version_name, version_number FROM address_base_versions ORDER BY created_at'),
     ).toEqual([{ version_name: 'E127 May 2026 Update', version_number: 127 }]);
   });
 
@@ -146,9 +121,7 @@ describe('update', () => {
         from: 'user',
       });
     });
-    const originalAddresses = await runQuery(
-      'SELECT * FROM address_base ORDER BY uprn',
-    );
+    const originalAddresses = await runQuery('SELECT * FROM address_base ORDER BY uprn');
 
     const logs = await captureLogs(async () => {
       const program = createProgram();
@@ -162,20 +135,14 @@ describe('update', () => {
        { inserts: 4, updates: 2, deletes: 8 }
     `);
 
+    expect(await runQuery('SELECT * FROM address_base ORDER BY uprn')).toMatchSnapshot();
     expect(
-      await runQuery('SELECT * FROM address_base ORDER BY uprn'),
-    ).toMatchSnapshot();
-    expect(
-      await runQuery(
-        'SELECT version_name, version_number FROM address_base_versions ORDER BY created_at',
-      ),
+      await runQuery('SELECT version_name, version_number FROM address_base_versions ORDER BY created_at'),
     ).toEqual([
       { version_name: 'E127 May 2026 Update', version_number: 127 },
       { version_name: 'E128 June 2026 Update', version_number: 128 },
     ]);
-    expect(
-      await runQuery('SELECT * FROM address_base_legacy ORDER BY uprn'),
-    ).toEqual(originalAddresses);
+    expect(await runQuery('SELECT * FROM address_base_legacy ORDER BY uprn')).toEqual(originalAddresses);
   });
 
   test('updates to the latest version', async () => {
@@ -198,13 +165,9 @@ describe('update', () => {
        Updated to version AddressBase Plus 03.07.2026
        { inserts: 8, updates: 3, deletes: 9 }
     `);
+    expect(await runQuery('SELECT * FROM address_base ORDER BY uprn')).toMatchSnapshot();
     expect(
-      await runQuery('SELECT * FROM address_base ORDER BY uprn'),
-    ).toMatchSnapshot();
-    expect(
-      await runQuery(
-        'SELECT version_name, version_number FROM address_base_versions ORDER BY created_at',
-      ),
+      await runQuery('SELECT version_name, version_number FROM address_base_versions ORDER BY created_at'),
     ).toEqual([
       { version_name: 'E127 May 2026 Update', version_number: 127 },
       { version_name: 'E128 June 2026 Update', version_number: 128 },
@@ -220,9 +183,7 @@ describe('update', () => {
       });
     });
 
-    const fullAddresses = await runQuery(
-      'SELECT * FROM address_base ORDER BY uprn',
-    );
+    const fullAddresses = await runQuery('SELECT * FROM address_base ORDER BY uprn');
 
     await captureLogs(async () => {
       const program = createProgram();
@@ -238,9 +199,7 @@ describe('update', () => {
       });
     });
 
-    const updatedAddresses = await runQuery(
-      'SELECT * FROM address_base ORDER BY uprn',
-    );
+    const updatedAddresses = await runQuery('SELECT * FROM address_base ORDER BY uprn');
 
     expect(updatedAddresses).toEqual(fullAddresses);
   });
@@ -253,9 +212,7 @@ describe('update', () => {
       });
     });
 
-    const originalAddresses = await runQuery(
-      'SELECT * FROM address_base ORDER BY uprn',
-    );
+    const originalAddresses = await runQuery('SELECT * FROM address_base ORDER BY uprn');
 
     await captureLogs(async () => {
       const program = createProgram();
@@ -264,13 +221,9 @@ describe('update', () => {
       });
     });
 
-    const legacyAddresses = await runQuery(
-      'SELECT * FROM address_base_legacy ORDER BY uprn',
-    );
+    const legacyAddresses = await runQuery('SELECT * FROM address_base_legacy ORDER BY uprn');
     expect(legacyAddresses).toEqual(originalAddresses);
-    expect(
-      await runQuery("SELECT to_regclass('address_base_tmp') AS table_name"),
-    ).toEqual([{ table_name: null }]);
+    expect(await runQuery("SELECT to_regclass('address_base_tmp') AS table_name")).toEqual([{ table_name: null }]);
   });
 
   test('sends a slack message if it updates', async () => {
@@ -305,9 +258,7 @@ describe('update', () => {
       });
     });
 
-    expect(slackMessages).toEqual([
-      '[test] 📍 Updated Address Base to version: AddressBase Plus 03.07.2026',
-    ]);
+    expect(slackMessages).toEqual(['[test] 📍 Updated Address Base to version: AddressBase Plus 03.07.2026']);
   });
 
   test('errors if no versions are installed', async () => {

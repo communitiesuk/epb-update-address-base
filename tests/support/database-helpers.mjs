@@ -25,18 +25,14 @@ export async function checkDatabaseEnvironment() {
 
   const {
     rows: [result],
-  } = await client.query(
-    "SELECT to_regclass('public.ar_internal_metadata') AS table_name",
-  );
+  } = await client.query("SELECT to_regclass('public.ar_internal_metadata') AS table_name");
   if (!result.table_name) {
     return;
   }
 
   const {
     rows: [row],
-  } = await client.query(
-    `SELECT value FROM ar_internal_metadata WHERE key = 'environment'`,
-  );
+  } = await client.query(`SELECT value FROM ar_internal_metadata WHERE key = 'environment'`);
   if (row && row.value !== 'test') {
     throw new Error(`Database environment is not "test", it is "${row.value}"`);
   }
