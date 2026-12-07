@@ -34,7 +34,7 @@
     "@biomejs/biome": "2.6.8",
     "dedent": "^1.7.2",
     "jest": "^30.5.2",
-    "msw": "^3.0.7"
+    "msw": "^3.0.8"
   },
   "dependencies": {
     "commander": "^15.1.0",
