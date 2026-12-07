@@ -31,7 +31,7 @@
   },
   "homepage": "https://github.com/communitiesuk/epb-update-address-base#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "dedent": "^1.7.2",
     "jest": "^30.5.2",
     "msw": "^3.0.7"
