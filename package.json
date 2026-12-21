@@ -43,5 +43,9 @@
     "pg": "^8.23.1",
     "pg-promise": "^12.9.0",
     "unzipper": "^0.12.5"
+  },
+  "overrides": {
+    "glob": "^15.0.9",
+    "minimatch": "^11.0.20"
   }
 }
